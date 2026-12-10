@@ -9,5 +9,5 @@ paths:
 - Requests go through the shared HTTP client; server state through the query cache.
 - Create and edit screens live on their own routes, not in modals.
 - Every screen handles loading, empty and error states.
-- Text goes through translations; dates and money through the locale helpers.
-- After editing: `npx eslint <files>` and `npx tsc --noEmit`.
+- Copy is English only in this starter (no i18n); dates and money go through `src/lib/format.ts`.
+- After editing: `npx oxlint <files>` and `npx tsc -b` (from `web/`).

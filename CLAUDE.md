@@ -9,7 +9,7 @@ services with their staff; every query is isolated per tenant. A separate reposi
 |---|---|---|
 | Install | `composer install`, `cp .env.example .env`, `php artisan key:generate`, `touch database/database.sqlite`, `php artisan migrate --seed` | `npm install` |
 | Run | `php artisan serve` (port 8000) | `npm run dev` (port 5173) |
-| Lint (touched files) | `vendor/bin/pint --test <files>` | `npx eslint <files>` |
+| Lint (touched files) | `vendor/bin/pint --test <files>` | `npx oxlint <files>` |
 | Static analysis / types | `composer analyse` | `npx tsc -b` |
 | Everything (once, before a push) | `composer check` | `npm run check` |
 

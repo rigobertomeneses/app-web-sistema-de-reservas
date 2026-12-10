@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-10
+
+### Added
+
+- Laravel 12 API: tenant from the `X-Tenant` header, global tenant scope, Sanctum tokens bound to their tenant,
+  owner/staff/customer roles, services, staff, bookings with overlap protection, late-cancellation rule, audit log and
+  one error shape with stable codes.
+- React 19 admin panel: sign-in per business, bookings list with filters in the URL, create/edit/detail pages,
+  confirm and cancel, services, staff and audit log, with loading, empty and error states.
+- Feature and unit tests (PHPUnit, Vitest), Pint, Larastan level 6, oxlint and TypeScript; `composer check` and
+  `npm run check` run everything locally.
+- Claude Code setup: `CLAUDE.md`, path-scoped rules, read-only review agents, skills and a guard hook.
