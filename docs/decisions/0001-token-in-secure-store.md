@@ -1,6 +1,6 @@
 # 0001. Session token in expo-secure-store
 
-- Status: accepted
+- Status: accepted (updated by [0006](0006-redux-and-async-storage.md))
 - Date: 2026-12-13
 
 ## Context
@@ -10,15 +10,19 @@ it is revoked.
 
 ## Decision
 
-The session (token, tenant slug, user) is stored with `expo-secure-store`, which uses the Android Keystore and the iOS
-Keychain. It is read once at startup (`session.hydrate`) and kept in memory afterwards. A 401 or a `tenant_mismatch`
-answer clears it, and signing out also revokes the token on the API and clears the query cache.
+The token is stored with `expo-secure-store` (`src/auth/tokenStorage.ts`), which uses the Android Keystore and the iOS
+Keychain. It is read once at startup and kept in memory, so the request interceptor reads it synchronously. A 401 or a
+`tenant_mismatch` answer clears it; signing out also revokes it on the API and clears the query cache.
+
+Since [0006](0006-redux-and-async-storage.md) only the token goes to the keychain. The rest of the session (tenant,
+user, business) and the preferences are not secret and live in Redux, persisted to AsyncStorage.
 
 ## Consequences
 
-- The token never touches AsyncStorage, logs or the URL.
-- Secure Store has a small size limit (about 2 KB per value): only the session goes there, never cached data.
+- The token never touches AsyncStorage, Redux, logs or the URL. A test checks that AsyncStorage never holds it.
+- Secure Store has a small size limit (about 2 KB per value): one short string fits with room to spare.
+- Startup needs both halves: without the token or without the profile, `bootstrap()` signs out cleanly.
 
 ## Alternatives considered
 
-- AsyncStorage: plain text on disk, readable on a rooted device or from a backup.
+- AsyncStorage for the token: plain text on disk, readable on a rooted device or from a backup.

@@ -1,21 +1,18 @@
 import { ApiError } from '../api/client'
+import { translate, type Locale, type MessageKey } from '../i18n'
 
-/** User-facing text per API error code. The API's `code` is stable; its `message` is a fallback. */
-const messages: Record<string, string> = {
-  slot_unavailable: 'That time is already taken. Pick another time or person.',
-  booking_not_changeable: 'This booking is cancelled or has already started.',
-  tenant_not_found: 'There is no business with that identifier.',
-  not_found: 'This booking no longer exists.',
-  rate_limited: 'Too many attempts. Wait a minute and try again.',
-}
+const known = ['slot_unavailable', 'booking_not_changeable', 'tenant_not_found', 'not_found', 'rate_limited', 'team_uses_panel'] as const
 
-export function errorMessage(error: unknown): string {
+/** User-facing text per API error code. The API's `code` is stable; its `message` (already localized) is a fallback. */
+export function errorMessage(error: unknown, locale: Locale): string {
   if (error instanceof ApiError) {
     if (error.code === 'validation_failed') {
-      const first = Object.values(error.fieldErrors)[0]?.[0]
-      return first ?? 'Check the form and try again.'
+      return Object.values(error.fieldErrors)[0]?.[0] ?? translate(locale, 'error.validation')
     }
-    return messages[error.code] ?? error.message
+    if ((known as readonly string[]).includes(error.code)) {
+      return translate(locale, `error.${error.code}` as MessageKey)
+    }
+    return error.message
   }
-  return 'Could not reach the server. Check your connection and try again.'
+  return translate(locale, 'error.network')
 }

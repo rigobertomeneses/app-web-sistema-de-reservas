@@ -1,36 +1,53 @@
-import { api, ApiError } from '../api/client'
-import { session } from '../auth/session'
+import { api, ApiError, setAdapter } from '../api/client'
+import { tokenStorage } from '../auth/tokenStorage'
+import { store } from '../store'
+import { signedIn } from '../store/authSlice'
+import { localeChanged } from '../store/preferencesSlice'
+import { business, customer, mockApi } from '../test/utils'
 
-jest.mock('expo-secure-store', () => ({
-  getItemAsync: jest.fn(async () => null),
-  setItemAsync: jest.fn(async () => undefined),
-  deleteItemAsync: jest.fn(async () => undefined),
-}))
-
-function reply(status: number, body: unknown) {
-  globalThis.fetch = jest.fn(async () => new Response(JSON.stringify(body), { status })) as jest.Mock
-  return globalThis.fetch as jest.Mock
-}
-
-describe('api client', () => {
+describe('api client (axios + interceptors)', () => {
   beforeEach(async () => {
-    await session.set({ token: 'abc', tenant: 'lumen', user: null })
+    await tokenStorage.save('abc')
+    store.dispatch(signedIn({ tenant: 'lumen', user: customer, business }))
+    store.dispatch(localeChanged('es'))
   })
+  afterEach(() => setAdapter())
 
-  it('sends the token and the tenant header', async () => {
-    const fetch = reply(200, { data: [] })
+  it('adds the token, the tenant header and the app language to every request', async () => {
+    const calls = mockApi({ 'GET services': [200, { data: [] }] })
     await api('GET', 'services')
-    expect(fetch.mock.calls[0][1].headers).toMatchObject({ 'X-Tenant': 'lumen', Authorization: 'Bearer abc' })
+    store.dispatch(localeChanged('en'))
+    await api('GET', 'services')
+
+    expect(calls[0].headers.get('Authorization')).toBe('Bearer abc')
+    expect(calls[0].headers.get('X-Tenant')).toBe('lumen')
+    expect(calls[0].headers.get('Accept-Language')).toBe('es')
+    expect(calls[1].headers.get('Accept-Language')).toBe('en')
   })
 
-  it('keeps the stable error code', async () => {
-    reply(409, { message: 'Busy', code: 'slot_unavailable' })
-    await expect(api('POST', 'bookings', {})).rejects.toMatchObject({ status: 409, code: 'slot_unavailable' })
+  it('lets sign-in choose the tenant before a session exists', async () => {
+    const calls = mockApi({ 'POST auth/login': [200, { token: 't' }] })
+    await api('POST', 'auth/login', {}, 'northwind')
+    expect(calls[0].headers.get('X-Tenant')).toBe('northwind')
   })
 
-  it('ends the session when the token belongs to another business', async () => {
-    reply(403, { message: 'No', code: 'tenant_mismatch' })
-    await api('GET', 'auth/me').catch((e: unknown) => expect(e).toBeInstanceOf(ApiError))
-    expect(session.get().token).toBeNull()
+  it('turns error answers into ApiError with the stable code and field errors', async () => {
+    mockApi({ 'POST bookings': [422, { message: 'Invalid', code: 'validation_failed', errors: { starts_at: ['Elige una fecha futura.'] } }] })
+    const error = await api('POST', 'bookings', {}).catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(ApiError)
+    expect((error as ApiError).code).toBe('validation_failed')
+    expect((error as ApiError).firstError('starts_at')).toBe('Elige una fecha futura.')
+  })
+
+  it('signs out and forgets the token on a 401 or a tenant mismatch', async () => {
+    mockApi({ 'GET auth/me': [403, { message: 'No', code: 'tenant_mismatch' }] })
+    await api('GET', 'auth/me').catch(() => undefined)
+    expect(store.getState().auth.status).toBe('signedOut')
+    expect(tokenStorage.get()).toBeNull()
+  })
+
+  it('never resolves a success without a JSON body to undefined', async () => {
+    mockApi({ 'GET bookings': [200, ''] })
+    await expect(api('GET', 'bookings')).rejects.toMatchObject({ code: 'invalid_response' })
   })
 })

@@ -1,26 +1,20 @@
-import { useSyncExternalStore } from 'react'
-import { api } from '../api/client'
-import type { User } from '../api/types'
-import { session } from './session'
+import { useAppDispatch, useAppSelector } from '../store/hooks'
+import { endSession, startSession } from '../store/authThunks'
 
+/** The signed-in customer and the session actions, read from Redux. */
 export function useSession() {
-  const value = useSyncExternalStore(session.subscribe, session.get)
-  const ready = useSyncExternalStore(session.subscribe, session.isReady)
-
-  async function start(path: 'auth/login' | 'auth/register', tenant: string, body: Record<string, string>) {
-    const result = await api<{ token: string; user: User }>('POST', path, { ...body, device_name: 'mobile' }, tenant)
-    await session.set({ token: result.token, tenant, user: result.user })
-  }
+  const auth = useAppSelector((state) => state.auth)
+  const dispatch = useAppDispatch()
 
   return {
-    ...value,
-    ready,
-    login: (tenant: string, email: string, password: string) => start('auth/login', tenant, { email, password }),
+    ...auth,
+    ready: auth.status !== 'restoring',
+    signedIn: auth.status === 'signedIn',
+    timezone: auth.business?.timezone ?? 'UTC',
+    login: (tenant: string, email: string, password: string) =>
+      dispatch(startSession({ path: 'auth/login', tenant, body: { email, password } })),
     register: (tenant: string, name: string, email: string, password: string) =>
-      start('auth/register', tenant, { name, email, password, password_confirmation: password }),
-    async logout() {
-      await api('POST', 'auth/logout').catch(() => undefined)
-      await session.clear()
-    },
+      dispatch(startSession({ path: 'auth/register', tenant, body: { name, email, password, password_confirmation: password } })),
+    logout: () => dispatch(endSession()),
   }
 }

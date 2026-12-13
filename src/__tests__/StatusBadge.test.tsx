@@ -1,14 +1,18 @@
-import { render, screen } from '@testing-library/react-native'
+import { act, screen } from '@testing-library/react-native'
 import { StatusBadge } from '../components/StatusBadge'
+import { localeChanged } from '../store/preferencesSlice'
+import { renderWithStore } from '../test/utils'
 
 describe('StatusBadge', () => {
-  it('says when a cancellation was late', () => {
-    render(<StatusBadge booking={{ status: 'cancelled', cancelled_late: true }} />)
-    expect(screen.getByText('cancelled late')).toBeTruthy()
+  it('says when a cancellation was late, in Spanish by default', async () => {
+    await renderWithStore(<StatusBadge booking={{ status: 'cancelled', cancelled_late: true }} />)
+    expect(screen.getByText('Cancelación tardía')).toBeTruthy()
   })
 
-  it('shows the plain status otherwise', () => {
-    render(<StatusBadge booking={{ status: 'confirmed', cancelled_late: false }} />)
-    expect(screen.getByText('confirmed')).toBeTruthy()
+  it('follows the language switch', async () => {
+    const { store } = await renderWithStore(<StatusBadge booking={{ status: 'confirmed', cancelled_late: false }} />)
+    expect(screen.getByText('Confirmada')).toBeTruthy()
+    await act(async () => store.dispatch(localeChanged('en')))
+    expect(screen.getByText('Confirmed')).toBeTruthy()
   })
 })

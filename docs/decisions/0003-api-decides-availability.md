@@ -1,6 +1,6 @@
 # 0003. The API is the only judge of availability
 
-- Status: accepted
+- Status: superseded by [0004](0004-availability-hint-in-business-timezone.md)
 - Date: 2026-12-13
 
 ## Context

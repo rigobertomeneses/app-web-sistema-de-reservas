@@ -1,19 +1,21 @@
 {
   "expo": {
-    "name": "Bookings",
+    "name": "Turnia",
     "slug": "saas-multitenant-mobile",
     "scheme": "bookings",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
+    "primaryColor": "#0F5C4D",
+    "backgroundColor": "#F6F3EE",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.example.bookings"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0F5C4D",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -26,7 +28,24 @@
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0F5C4D",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 140
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#0F5C4D",
+          "defaultChannel": "default"
+        }
+      ]
     ]
   }
 }
