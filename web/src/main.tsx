@@ -4,6 +4,9 @@ import { createRoot } from 'react-dom/client'
 import { ApiError } from './api/client'
 import { App } from './App'
 import './index.css'
+import { theme } from './lib/theme'
+
+theme.start()
 
 const queryClient = new QueryClient({
   defaultOptions: {

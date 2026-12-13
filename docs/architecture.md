@@ -46,8 +46,16 @@ Cancellation is a status change, never a delete: the history stays.
 - Server state lives in TanStack Query (`src/api/queries.ts`); a 4xx is not retried.
 - Create and edit are pages with their own route, not modals. List filters live in the URL.
 - User-facing errors come from the API's stable `code` (`src/lib/errors.ts`), with the API message as fallback.
+- Copy is Spanish by default with English as an option (`src/i18n/`, typed: a missing English key fails the type
+  check). Dates and money use the business's timezone and the chosen language (`src/lib/format.ts`).
+- Identity "Turnia Negocios" (ink sidebar, cobalt actions, coral accents, Manrope) lives as color tokens in
+  `src/index.css`, from the sketches in [design/](design/). Light and dark share the token names: the `.dark` class on
+  `<html>` gives them new values, so components use `bg-surface`, `text-ink` or `text-link` and never a raw color.
+  `src/lib/theme.ts` keeps System, Light or Dark in `localStorage`, and a small script in `index.html` applies it
+  before React loads so a dark choice never flashes light. In dark, fills keep white text at 4.5:1 or more; text tokens
+  (`link`, `danger`) are lightened to read on the dark surfaces.
 
 ## Not included (on purpose)
 
-Payments, notifications, multi-currency, i18n and a public booking page. The starter shows the core a SaaS needs to
+Payments, multi-currency and a public booking page. The starter shows the core a SaaS needs to
 get right first: isolation, roles, consistent data and a clear contract.

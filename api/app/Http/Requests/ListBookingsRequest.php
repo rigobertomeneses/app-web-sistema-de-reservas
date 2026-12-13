@@ -14,8 +14,9 @@ class ListBookingsRequest extends FormRequest
         return [
             'status' => ['sometimes', Rule::enum(BookingStatus::class)],
             'staff_member_id' => ['sometimes', 'integer'],
-            'from' => ['sometimes', 'date'],
-            'to' => ['sometimes', 'date', 'after_or_equal:from'],
+            'from' => ['sometimes', 'date_format:Y-m-d'],
+            'to' => ['sometimes', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'search' => ['sometimes', 'string', 'max:100'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ];
     }

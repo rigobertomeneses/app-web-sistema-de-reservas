@@ -1,21 +1,17 @@
 import { ApiError } from '../api/client'
+import { i18n, translate, type Locale, type MessageKey } from '../i18n'
 
-/** User-facing text per API error code. The API's `code` is stable; its `message` is a fallback. */
-const messages: Record<string, string> = {
-  slot_unavailable: 'That staff member is already booked at that time. Pick another time or person.',
-  booking_not_changeable: 'This booking is cancelled or has already started, so it cannot be changed.',
-  forbidden: 'Your role is not allowed to do this.',
-  not_found: 'This record does not exist in this business.',
-  tenant_not_found: 'There is no business with that identifier.',
-  rate_limited: 'Too many attempts. Wait a minute and try again.',
-}
+const known = ['slot_unavailable', 'booking_not_changeable', 'forbidden', 'not_found', 'tenant_not_found', 'rate_limited']
 
-export function errorMessage(error: unknown): string {
+/** User-facing text per API error code. The API's `code` is stable; its `message` (already localised) is a fallback. */
+export function errorMessage(error: unknown, locale: Locale = i18n.get()): string {
   if (error instanceof ApiError) {
-    if (error.code === 'validation_failed') return 'Check the highlighted fields.'
-    return messages[error.code] ?? error.message
+    if (error.code === 'validation_failed') return translate(locale, 'error.validation')
+    if (error.code === 'customer_in_panel') return translate(locale, 'login.customersUseApp')
+    if (known.includes(error.code)) return translate(locale, `error.${error.code}` as MessageKey)
+    return error.message
   }
-  return 'Could not reach the server. Check your connection and try again.'
+  return translate(locale, 'error.network')
 }
 
 export function fieldError(error: unknown, field: string): string | undefined {

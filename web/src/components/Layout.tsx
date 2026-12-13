@@ -1,46 +1,96 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { CalendarDays, History, House, LogOut, Tag, Users, type LucideIcon } from 'lucide-react'
 import { NavLink, Navigate, Outlet } from 'react-router'
+import { useDashboard } from '../api/queries'
 import { useSession } from '../auth/useSession'
+import { useT, type MessageKey } from '../i18n'
+import { businessToday } from '../lib/format'
+import { Brand } from './Brand'
+import { LanguageToggle } from './LanguageToggle'
+import { ThemeToggle } from './ThemeToggle'
+import { Avatar } from './ui'
+
+function NavItem({ to, icon: Icon, label, badge }: { to: string; icon: LucideIcon; label: string; badge?: number }) {
+  return (
+    <NavLink
+      to={to}
+      className={({ isActive }) =>
+        `flex h-12 items-center gap-3 rounded-xl px-4 text-[17px] font-semibold transition ${
+          isActive ? 'bg-cobalt text-white' : 'text-[#c9ced8] hover:bg-ink-soft hover:text-white'
+        }`
+      }
+    >
+      <Icon className="size-5" aria-hidden />
+      <span className="flex-1">{label}</span>
+      {badge ? (
+        <span className="flex size-6 items-center justify-center rounded-full bg-coral text-xs font-bold text-white">
+          {badge}
+        </span>
+      ) : null}
+    </NavLink>
+  )
+}
 
 export function Layout() {
-  const { token, user, tenant, isOwner, logout } = useSession()
-  if (!token || !user) return <Navigate to="/login" replace />
+  const { token, user, business, timezone, isOwner, logout } = useSession()
+  const { t } = useT()
+  const client = useQueryClient()
+  const signedIn = Boolean(token && user)
+  // The same query "Today" uses, so the badge and the KPI never disagree.
+  const dashboard = useDashboard(signedIn ? businessToday(timezone) : '')
 
-  const links = [
-    { to: '/bookings', label: 'Bookings' },
-    { to: '/services', label: 'Services' },
-    { to: '/staff', label: 'Staff' },
-    ...(isOwner ? [{ to: '/audit', label: 'Audit log' }] : []),
-  ]
+  if (!signedIn || !user) return <Navigate to="/login" replace />
+
+  async function signOut() {
+    await logout()
+    client.clear()
+  }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-6 px-6 py-4">
-          <span className="font-semibold text-indigo-700">{tenant}</span>
-          <nav className="flex gap-4">
-            {links.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                className={({ isActive }) =>
-                  `text-sm ${isActive ? 'font-semibold text-slate-900' : 'text-slate-500 hover:text-slate-800'}`
-                }
-              >
-                {link.label}
-              </NavLink>
-            ))}
-          </nav>
-          <div className="ml-auto flex items-center gap-3 text-sm text-slate-600">
-            <span>
-              {user.name} · {user.role}
-            </span>
-            <button onClick={logout} className="text-indigo-600 hover:underline">
-              Sign out
+    <div className="flex min-h-screen">
+      <aside className="sticky top-0 flex h-screen w-[280px] shrink-0 flex-col bg-night px-5 py-7">
+        <div className="px-2">
+          <Brand />
+        </div>
+        <div className="mt-7 rounded-xl bg-ink-soft px-4 py-3">
+          <p className="text-sm text-faint">{t('nav.business')}</p>
+          <p className="font-bold text-white">{business?.name}</p>
+        </div>
+        <nav aria-label={t('nav.main')} className="mt-6 flex flex-col gap-1.5">
+          <NavItem to="/today" icon={House} label={t('nav.today')} />
+          <NavItem to="/bookings" icon={CalendarDays} label={t('nav.bookings')} badge={dashboard.data?.pending_to_confirm} />
+          <NavItem to="/services" icon={Tag} label={t('nav.services')} />
+          <NavItem to="/staff" icon={Users} label={t('nav.staff')} />
+          {isOwner && (
+            <>
+              <p className="mt-5 mb-1 px-4 text-xs font-bold tracking-[0.14em] text-faint uppercase">{t('nav.ownerOnly')}</p>
+              <NavItem to="/audit" icon={History} label={t('nav.audit')} />
+            </>
+          )}
+        </nav>
+        <div className="mt-auto border-t border-ink-line pt-5">
+          <div className="flex items-center gap-3">
+            <Avatar name={user.name} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-bold text-white">{user.name}</p>
+              <p className="text-sm text-faint">{t(`role.${user.role}` as MessageKey)}</p>
+            </div>
+            <button
+              onClick={signOut}
+              aria-label={t('nav.signOut')}
+              title={t('nav.signOut')}
+              className="flex size-10 items-center justify-center rounded-xl text-faint hover:bg-ink-soft hover:text-white"
+            >
+              <LogOut className="size-5" aria-hidden />
             </button>
           </div>
+          <div className="mt-4 flex flex-col gap-3">
+            <ThemeToggle />
+            <LanguageToggle dark />
+          </div>
         </div>
-      </header>
-      <main className="mx-auto max-w-6xl px-6 py-8">
+      </aside>
+      <main className="min-w-0 flex-1">
         <Outlet />
       </main>
     </div>

@@ -5,6 +5,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-13
+
+### Added
+
+- Customer notices: database notifications for confirmations, changes, cancellations and reminders
+  (`bookings:remind`, hourly), push through Expo's service (off by default, `EXPO_PUSH_ENABLED`), per-user
+  preferences by type and channel, push tokens per device, texts in the user's language. ADR 0006, `docs/flows.md`
+  and `docs/database.md` updated.
+- Panel "Turnia Negocios" from approved sketches: the day's agenda per staff member, bookings to confirm, busy slots on
+  the new-booking page, Spanish by default with English as an option.
+- Light and dark mode in the panel, chosen from the sidebar (System, Light, Dark) and remembered.
+- New screenshots in Spanish, English and dark mode.
+
 ## [0.1.0] - 2026-12-10
 
 ### Added

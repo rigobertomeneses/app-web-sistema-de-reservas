@@ -1,20 +1,23 @@
+import { AlertCircle, Check, Clock, X } from 'lucide-react'
 import type { Booking } from '../api/types'
+import { useT } from '../i18n'
+import { statusKind } from '../lib/bookings'
 
-const styles: Record<Booking['status'], string> = {
-  pending: 'bg-amber-100 text-amber-800',
-  confirmed: 'bg-emerald-100 text-emerald-800',
-  cancelled: 'bg-slate-200 text-slate-700',
-}
+const looks = {
+  pending: { className: 'bg-warn-soft text-warn', icon: Clock },
+  confirmed: { className: 'bg-ok-soft text-ok', icon: Check },
+  cancelled: { className: 'bg-canvas text-muted', icon: X },
+  cancelledLate: { className: 'bg-danger-soft text-danger', icon: AlertCircle },
+} as const
 
 export function StatusBadge({ booking }: { booking: Pick<Booking, 'status' | 'cancelled_late'> }) {
+  const { t } = useT()
+  const kind = statusKind(booking)
+  const { className, icon: Icon } = looks[kind]
   return (
-    <span className="inline-flex items-center gap-1">
-      <span className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${styles[booking.status]}`}>
-        {booking.status}
-      </span>
-      {booking.cancelled_late && (
-        <span className="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-700">late</span>
-      )}
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-bold whitespace-nowrap ${className}`}>
+      <Icon className="size-3.5" aria-hidden />
+      {t(`status.${kind}`)}
     </span>
   )
 }

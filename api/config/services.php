@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    // Push notifications through Expo. Off by default: nothing is sent until a real project enables it.
+    'expo' => [
+        'push_enabled' => (bool) env('EXPO_PUSH_ENABLED', false),
+        'access_token' => env('EXPO_ACCESS_TOKEN'),
+    ],
+
 ];

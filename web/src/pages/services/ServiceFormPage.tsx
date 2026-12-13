@@ -2,7 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useSave, useService } from '../../api/queries'
 import type { Service } from '../../api/types'
-import { Alert, Button, Card, ErrorState, Field, Input, Loading, PageHeader } from '../../components/ui'
+import { Alert, Button, Card, ErrorState, Field, Input, Loading, PageBody, PageHeader } from '../../components/ui'
+import { useT } from '../../i18n'
 import { errorMessage, fieldError } from '../../lib/errors'
 
 export function ServiceFormPage() {
@@ -18,6 +19,7 @@ export function ServiceFormPage() {
 
 function ServiceForm({ service }: { service?: Service }) {
   const navigate = useNavigate()
+  const { t, locale } = useT()
   const save = useSave<Record<string, unknown>>('services', service?.id)
   const [form, setForm] = useState({
     name: service?.name ?? '',
@@ -44,18 +46,19 @@ function ServiceForm({ service }: { service?: Service }) {
 
   return (
     <>
-      <PageHeader title={service ? 'Edit service' : 'New service'} />
-      <Card>
-        <form onSubmit={submit} className="max-w-lg space-y-4" noValidate>
-          {save.isError && <Alert>{errorMessage(save.error)}</Alert>}
-          <Field label="Name" error={fieldError(save.error, 'name')}>
+      <PageHeader eyebrow={t('services.title')} title={service ? t('services.edit') : t('services.new')} />
+      <PageBody>
+      <Card className="max-w-2xl p-7">
+        <form onSubmit={submit} className="space-y-5" noValidate>
+          {save.isError && <Alert>{errorMessage(save.error, locale)}</Alert>}
+          <Field label={t('services.name')} error={fieldError(save.error, 'name')}>
             <Input name="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           </Field>
-          <Field label="Description" error={fieldError(save.error, 'description')}>
+          <Field label={t('services.description')} error={fieldError(save.error, 'description')}>
             <Input name="description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Duration (minutes)" error={fieldError(save.error, 'duration_minutes')}>
+            <Field label={t('services.duration')} error={fieldError(save.error, 'duration_minutes')}>
               <Input
                 name="duration_minutes"
                 type="number"
@@ -65,7 +68,7 @@ function ServiceForm({ service }: { service?: Service }) {
                 onChange={(e) => setForm({ ...form, duration_minutes: e.target.value })}
               />
             </Field>
-            <Field label="Price" error={fieldError(save.error, 'price_cents')}>
+            <Field label={t('services.price')} error={fieldError(save.error, 'price_cents')}>
               <Input
                 name="price"
                 type="number"
@@ -76,20 +79,21 @@ function ServiceForm({ service }: { service?: Service }) {
               />
             </Field>
           </div>
-          <label className="flex items-center gap-2 text-sm text-slate-700">
-            <input type="checkbox" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} />
-            Available for booking
+          <label className="flex items-center gap-3 text-[15px]">
+            <input type="checkbox" className="size-5 accent-cobalt" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} />
+            {t('services.active')}
           </label>
-          <div className="flex gap-3">
-            <Button type="submit" disabled={save.isPending}>
-              {save.isPending ? 'Saving…' : 'Save'}
-            </Button>
+          <div className="flex justify-end gap-3">
             <Button type="button" variant="secondary" onClick={() => navigate('/services')}>
-              Back
+              {t('action.back')}
+            </Button>
+            <Button type="submit" loading={save.isPending}>
+              {save.isPending ? t('action.saving') : t('action.save')}
             </Button>
           </div>
         </form>
       </Card>
+      </PageBody>
     </>
   )
 }

@@ -24,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $notes
  * @property Carbon|null $cancelled_at
  * @property bool $cancelled_late
+ * @property Carbon|null $reminded_at
  */
 class Booking extends Model
 {
@@ -40,6 +41,7 @@ class Booking extends Model
             'ends_at' => 'datetime',
             'cancelled_at' => 'datetime',
             'cancelled_late' => 'boolean',
+            'reminded_at' => 'datetime',
             'status' => BookingStatus::class,
             'price_cents' => 'integer',
         ];

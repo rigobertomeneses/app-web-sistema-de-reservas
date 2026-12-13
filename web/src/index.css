@@ -1,1 +1,63 @@
 @import "tailwindcss";
+@import "@fontsource-variable/manrope";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Turnia Negocios: ink sidebar, cobalt actions, coral accents, Manrope. See docs/design/. */
+@theme {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #12151c;
+  --color-night: #12151c;
+  --color-surface: #ffffff;
+  --color-ink-soft: #1d222c;
+  --color-ink-line: #2a303c;
+  --color-cobalt: #2547d0;
+  --color-cobalt-dark: #1c38a8;
+  --color-cobalt-soft: #e8edfc;
+  --color-link: #2547d0;
+  --color-coral: #ff6b4a;
+  --color-coral-soft: #ffe9e3;
+  --color-canvas: #f4f5f7;
+  --color-line: #e3e6eb;
+  --color-muted: #5b6372;
+  --color-faint: #8a92a0;
+  --color-ok: #1f7a4d;
+  --color-ok-soft: #e3f4ea;
+  --color-warn: #a35c00;
+  --color-warn-soft: #fdf1dc;
+  --color-danger: #c2341b;
+  --color-danger-fill: #c2341b;
+  --color-danger-soft: #fdeceb;
+}
+
+/* Dark: same token names, new values (docs/design/panel-6-today-dark.png). Fills keep white text at 4.5:1 or more;
+   text tokens are lightened to read on the dark surfaces. `ink` is text, `night` is the sidebar. */
+.dark {
+  --color-ink: #e7eaf1;
+  --color-night: #090b10;
+  --color-ink-soft: #1a1f2b;
+  --color-ink-line: #2a3040;
+  --color-surface: #151a24;
+  --color-canvas: #0d1017;
+  --color-line: #252b38;
+  --color-muted: #a3aaba;
+  --color-faint: #7c8496;
+  --color-cobalt-soft: #1e2747;
+  --color-link: #6f8cff;
+  --color-coral-soft: #3a221c;
+  --color-ok: #4fd39a;
+  --color-ok-soft: #123326;
+  --color-warn: #f2b950;
+  --color-warn-soft: #3a2c12;
+  --color-danger: #ff8a7a;
+  --color-danger-soft: #3a1e1b;
+}
+
+body {
+  @apply bg-canvas font-sans text-ink antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-cobalt);
+  outline-offset: 2px;
+}

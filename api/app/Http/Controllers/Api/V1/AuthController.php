@@ -6,8 +6,10 @@ use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
+use App\Http\Resources\TenantResource;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Support\Tenancy\CurrentTenant;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -37,9 +39,9 @@ class AuthController extends Controller
         return $this->tokenResponse($user, $request->input('device_name', 'api'), Response::HTTP_CREATED);
     }
 
-    public function me(Request $request): UserResource
+    public function me(Request $request, CurrentTenant $current): UserResource
     {
-        return new UserResource($request->user());
+        return (new UserResource($request->user()))->additional(['tenant' => new TenantResource($current->getOrFail())]);
     }
 
     public function logout(Request $request): Response
@@ -54,6 +56,7 @@ class AuthController extends Controller
         return response()->json([
             'token' => $user->createToken($device)->plainTextToken,
             'user' => new UserResource($user),
+            'tenant' => new TenantResource(app(CurrentTenant::class)->getOrFail()),
         ], $status);
     }
 }

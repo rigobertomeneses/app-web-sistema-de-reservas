@@ -1,4 +1,5 @@
 import { session } from '../auth/session'
+import { i18n } from '../i18n'
 
 const BASE_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://127.0.0.1:8000/api/v1'
 
@@ -26,9 +27,21 @@ type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
  * The only place that talks to the API: it adds the token and the tenant header, and turns every error into an
  * ApiError. A 401 or a tenant mismatch ends the session.
  */
-export async function api<T>(method: Method, path: string, body?: unknown, tenantOverride?: string): Promise<T> {
-  const { token, tenant } = session.get()
-  const headers: Record<string, string> = { Accept: 'application/json', 'Content-Type': 'application/json' }
+export async function api<T>(
+  method: Method,
+  path: string,
+  body?: unknown,
+  tenantOverride?: string,
+  tokenOverride?: string,
+): Promise<T> {
+  const { tenant } = session.get()
+  const token = tokenOverride ?? session.get().token
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    'Content-Type': 'application/json',
+    // The API answers its messages (validation included) in the panel's language.
+    'Accept-Language': i18n.get(),
+  }
   const slug = tenantOverride ?? tenant
   if (slug) headers['X-Tenant'] = slug
   if (token) headers.Authorization = `Bearer ${token}`
@@ -40,14 +53,16 @@ export async function api<T>(method: Method, path: string, body?: unknown, tenan
   })
 
   if (response.status === 204) return undefined as T
-  const payload = await response.json().catch(() => ({}))
+  const payload = await response.json().catch(() => null)
+
+  if (response.ok && payload === null) throw new ApiError(502, 'invalid_response', 'The server sent an invalid response.')
 
   if (!response.ok) {
     const error = new ApiError(
       response.status,
-      payload.code ?? 'unknown_error',
-      payload.message ?? 'Unexpected error',
-      payload.errors ?? {},
+      payload?.code ?? 'unknown_error',
+      payload?.message ?? 'Unexpected error',
+      payload?.errors ?? {},
     )
     if (error.status === 401 || error.code === 'tenant_mismatch') session.clear()
     throw error

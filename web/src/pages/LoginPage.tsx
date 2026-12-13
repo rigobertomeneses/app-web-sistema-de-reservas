@@ -1,25 +1,29 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { useSession } from '../auth/useSession'
-import { Alert, Button, Card, Field, Input } from '../components/ui'
+import { Brand } from '../components/Brand'
+import { LanguageToggle } from '../components/LanguageToggle'
+import { Alert, Button, Field, Input } from '../components/ui'
+import { useT } from '../i18n'
 import { errorMessage, fieldError } from '../lib/errors'
 
 export function LoginPage() {
   const { token, login } = useSession()
+  const { t, locale } = useT()
   const navigate = useNavigate()
   const [form, setForm] = useState({ tenant: '', email: '', password: '' })
   const [error, setError] = useState<unknown>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  if (token) return <Navigate to="/bookings" replace />
+  if (token) return <Navigate to="/today" replace />
 
   async function submit(event: FormEvent) {
     event.preventDefault()
     setSubmitting(true)
     setError(null)
     try {
-      await login(form.tenant.trim(), form.email.trim(), form.password)
-      navigate('/bookings', { replace: true })
+      await login(form.tenant, form.email.trim(), form.password)
+      navigate('/today', { replace: true })
     } catch (caught) {
       setError(caught)
     } finally {
@@ -30,20 +34,51 @@ export function LoginPage() {
   const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement>) =>
     setForm({ ...form, [key]: event.target.value })
 
+  const stats = [
+    ['3', t('login.stat.roles')],
+    ['0', t('login.stat.overlaps')],
+    ['100 %', t('login.stat.audited')],
+  ]
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-sm">
-        <h1 className="mb-6 text-center text-2xl font-semibold text-slate-900">Bookings admin</h1>
-        <Card>
-          <form onSubmit={submit} className="space-y-4" noValidate>
-            {error !== null && <Alert>{errorMessage(error)}</Alert>}
-            <Field label="Business">
-              <Input name="tenant" value={form.tenant} onChange={set('tenant')} required autoComplete="organization" />
+    <div className="grid min-h-screen lg:grid-cols-[43%_1fr]">
+      <section className="hidden flex-col bg-night px-16 py-16 lg:flex">
+        <Brand />
+        <div className="my-auto max-w-xl">
+          <h1 className="text-[52px] leading-[1.1] font-extrabold tracking-tight text-white">{t('login.headline')}</h1>
+          <p className="mt-6 text-lg leading-relaxed text-[#b7bdc9]">{t('login.pitch')}</p>
+          <ul className="mt-10 grid grid-cols-3 gap-4">
+            {stats.map(([value, label]) => (
+              <li key={label} className="rounded-2xl bg-ink-soft px-5 py-5">
+                <p className="text-[28px] font-extrabold text-coral">{value}</p>
+                <p className="mt-1 text-[15px] leading-snug text-[#b7bdc9]">{label}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <section className="flex items-center justify-center px-6 py-12">
+        <div className="w-full max-w-[500px]">
+          <h2 className="text-4xl font-extrabold tracking-tight">{t('login.title')}</h2>
+          <p className="mt-2 text-lg text-muted">{t('login.subtitle')}</p>
+          <form onSubmit={submit} className="mt-8 space-y-5" noValidate>
+            {error !== null && <Alert>{errorMessage(error, locale)}</Alert>}
+            <Field label={t('login.business')}>
+              <Input
+                name="tenant"
+                value={form.tenant}
+                onChange={set('tenant')}
+                placeholder={t('login.businessHint')}
+                required
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+              />
             </Field>
-            <Field label="Email" error={fieldError(error, 'email')}>
-              <Input name="email" type="email" value={form.email} onChange={set('email')} required autoComplete="email" />
+            <Field label={t('login.email')} error={fieldError(error, 'email')}>
+              <Input name="email" type="email" value={form.email} onChange={set('email')} required autoComplete="username" />
             </Field>
-            <Field label="Password" error={fieldError(error, 'password')}>
+            <Field label={t('login.password')} error={fieldError(error, 'password')}>
               <Input
                 name="password"
                 type="password"
@@ -53,12 +88,16 @@ export function LoginPage() {
                 autoComplete="current-password"
               />
             </Field>
-            <Button type="submit" className="w-full" disabled={submitting}>
-              {submitting ? 'Signing in…' : 'Sign in'}
+            <Button type="submit" className="h-14 w-full text-base" loading={submitting}>
+              {submitting ? t('login.submitting') : t('login.submit')}
             </Button>
           </form>
-        </Card>
-      </div>
+          <div className="mt-6 flex items-center justify-between">
+            <span className="text-sm text-muted">{t('login.language')}</span>
+            <LanguageToggle />
+          </div>
+        </div>
+      </section>
     </div>
   )
 }

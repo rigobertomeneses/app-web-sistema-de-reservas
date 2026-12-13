@@ -3,6 +3,7 @@
 use App\Exceptions\ApiException;
 use App\Http\Middleware\EnsureUserBelongsToTenant;
 use App\Http\Middleware\ResolveTenant;
+use App\Http\Middleware\SetLocale;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -23,6 +24,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Language first, so even the tenant errors come back in the client's language.
+        $middleware->prependToGroup('api', SetLocale::class);
+
         $middleware->alias([
             'tenant' => ResolveTenant::class,
             'tenant.user' => EnsureUserBelongsToTenant::class,
@@ -45,11 +49,11 @@ return Application::configure(basePath: dirname(__DIR__))
             : null);
 
         $exceptions->render(fn (AuthenticationException $e, Request $request) => $request->is('api/*')
-            ? response()->json(['message' => 'Unauthenticated.', 'code' => 'unauthenticated'], 401)
+            ? response()->json(['message' => __('api.unauthenticated'), 'code' => 'unauthenticated'], 401)
             : null);
 
         $exceptions->render(fn (AuthorizationException $e, Request $request) => $request->is('api/*')
-            ? response()->json(['message' => 'This action is not allowed.', 'code' => 'forbidden'], 403)
+            ? response()->json(['message' => __('api.forbidden'), 'code' => 'forbidden'], 403)
             : null);
 
         $exceptions->render(function (NotFoundHttpException $e, Request $request) {
@@ -57,15 +61,20 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
 
-            return response()->json(['message' => 'Not found.', 'code' => 'not_found'], 404);
+            return response()->json(['message' => __('api.not_found'), 'code' => 'not_found'], 404);
         });
 
         $exceptions->render(function (HttpExceptionInterface $e, Request $request) {
-            if (! $request->is('api/*') || $e->getStatusCode() !== 429) {
+            if (! $request->is('api/*')) {
                 return null;
             }
 
-            return response()->json(['message' => 'Too many attempts.', 'code' => 'rate_limited'], 429);
+            // abort(403) in a controller keeps the same shape as a policy denial.
+            return match ($e->getStatusCode()) {
+                403 => response()->json(['message' => __('api.forbidden'), 'code' => 'forbidden'], 403),
+                429 => response()->json(['message' => __('api.rate_limited'), 'code' => 'rate_limited'], 429),
+                default => null,
+            };
         });
 
         $exceptions->dontReport(ApiException::class);

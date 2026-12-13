@@ -5,7 +5,8 @@ namespace App\Exceptions;
 use RuntimeException;
 
 /**
- * An expected business error with a stable machine-readable code. Rendered as {"message", "code"} with its status.
+ * An expected business error with a stable machine-readable code. Rendered as {"message", "code"} with its status;
+ * the message follows the request's language (lang/{es,en}/api.php), the code never changes.
  */
 class ApiException extends RuntimeException
 {
@@ -16,26 +17,26 @@ class ApiException extends RuntimeException
 
     public static function tenantRequired(): self
     {
-        return new self('The X-Tenant header is required.', 'tenant_required', 400);
+        return new self(__('api.tenant_required'), 'tenant_required', 400);
     }
 
     public static function tenantNotFound(): self
     {
-        return new self('Unknown tenant.', 'tenant_not_found', 404);
+        return new self(__('api.tenant_not_found'), 'tenant_not_found', 404);
     }
 
     public static function wrongTenant(): self
     {
-        return new self('This token does not belong to the requested tenant.', 'tenant_mismatch', 403);
+        return new self(__('api.tenant_mismatch'), 'tenant_mismatch', 403);
     }
 
     public static function slotUnavailable(): self
     {
-        return new self('The staff member already has a booking at that time.', 'slot_unavailable', 409);
+        return new self(__('api.slot_unavailable'), 'slot_unavailable', 409);
     }
 
     public static function notCancellable(): self
     {
-        return new self('This booking can no longer be changed.', 'booking_not_changeable', 409);
+        return new self(__('api.booking_not_changeable'), 'booking_not_changeable', 409);
     }
 }

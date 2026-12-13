@@ -16,7 +16,10 @@ class AuthTest extends TestCase
         $this->withHeader('X-Tenant', $b['tenant']->slug)
             ->postJson('/api/v1/auth/login', ['email' => $b['owner']->email, 'password' => 'password'])
             ->assertOk()->assertJsonStructure(['token', 'user' => ['id', 'name', 'email', 'role']])
-            ->assertJsonPath('user.role', 'owner');
+            ->assertJsonPath('user.role', 'owner')
+            ->assertJsonPath('tenant.slug', $b['tenant']->slug)
+            ->assertJsonStructure(['tenant' => ['name', 'timezone', 'cancellation_cutoff_hours']]);
+        $this->api('GET', 'auth/me', $b['customer'])->assertOk()->assertJsonPath('tenant.slug', $b['tenant']->slug);
     }
 
     public function test_wrong_password_is_a_validation_error(): void

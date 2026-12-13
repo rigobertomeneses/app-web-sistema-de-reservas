@@ -30,6 +30,13 @@ services with their staff; every query is isolated per tenant. A separate reposi
 - Panel: every request goes through `web/src/api/client.ts`; server state through TanStack Query; create and edit
   screens on their own routes; loading, empty and error states on every screen.
 
+## Docs to keep in step
+
+- `docs/api.md` (contract), `docs/database.md` (schema, indexes, tenant and booking rules), `docs/flows.md` (request
+  pipeline, sign-in, booking, confirm and cancel, audit), `docs/architecture.md`, `docs/decisions/`.
+- A new migration updates `docs/database.md`; a new endpoint or error code updates `docs/api.md` and, if it changes a
+  flow, `docs/flows.md`.
+
 ## Working rules
 
 - Plan first for anything that crosses API and panel (`/plan-senior`); follow the closest existing module.
