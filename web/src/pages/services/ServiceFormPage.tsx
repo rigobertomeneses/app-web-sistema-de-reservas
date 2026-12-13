@@ -80,7 +80,7 @@ function ServiceForm({ service }: { service?: Service }) {
             </Field>
           </div>
           <label className="flex items-center gap-3 text-[15px]">
-            <input type="checkbox" className="size-5 accent-cobalt" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} />
+            <input type="checkbox" className="size-5 accent-primary" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} />
             {t('services.active')}
           </label>
           <div className="flex justify-end gap-3">

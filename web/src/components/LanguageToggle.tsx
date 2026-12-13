@@ -2,19 +2,13 @@ import { useT, type Locale } from '../i18n'
 
 const options: Locale[] = ['es', 'en']
 
-export function LanguageToggle({ dark = false }: { dark?: boolean }) {
+export function LanguageToggle() {
   const { locale, setLocale, t } = useT()
   return (
     <div role="group" aria-label={t('login.language')} className="flex gap-1.5">
       {options.map((option) => {
         const active = option === locale
-        const look = active
-          ? dark
-            ? 'bg-white text-night'
-            : 'bg-ink text-canvas'
-          : dark
-            ? 'text-faint hover:text-white'
-            : 'border border-line bg-surface text-muted hover:text-ink'
+        const look = active ? 'bg-primary text-on-primary' : 'border border-line bg-surface text-muted hover:text-ink'
         return (
           <button
             key={option}

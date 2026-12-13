@@ -51,18 +51,19 @@ export function TodayPage() {
   return (
     <>
       <PageHeader
+        hero
         eyebrow={t('today.eyebrow')}
         title={title}
         actions={
           <>
-            <SearchBox />
-            <ButtonLink to="/bookings/new" icon={Plus}>
+            <SearchBox onHero />
+            <ButtonLink to="/bookings/new" icon={Plus} variant="onHero">
               {t('action.newBooking')}
             </ButtonLink>
           </>
         }
       />
-      <PageBody>
+      <PageBody overlap>
         {dashboard.isError ? (
           <ErrorState error={dashboard.error} onRetry={() => dashboard.refetch()} />
         ) : (
@@ -165,10 +166,10 @@ function Kpis({ data, date }: { data?: Dashboard; date: string }) {
 }
 
 const blockLook = {
-  confirmed: 'border-cobalt bg-cobalt-soft',
-  pending: 'border-[#e3a008] bg-warn-soft',
+  confirmed: 'border-primary bg-primary-soft',
+  pending: 'border-accent bg-accent-soft',
   cancelled: 'border-faint/50 bg-canvas text-faint line-through',
-  cancelledLate: 'border-coral bg-coral-soft text-muted line-through',
+  cancelledLate: 'border-danger bg-danger-soft text-muted line-through',
 } as const
 
 function Agenda({ bookings, columns, timezone }: { bookings: Booking[]; columns: { id: number; name: string }[]; timezone: string }) {
@@ -212,18 +213,20 @@ function Agenda({ bookings, columns, timezone }: { bookings: Booking[]; columns:
                 const start = minutesOfDay(booking.starts_at, timezone)
                 const end = minutesOfDay(booking.ends_at, timezone) || 24 * 60
                 const kind = statusKind(booking)
+                const height = Math.max(((end - start) / 60) * HOUR_PX - 6, 30)
                 return (
                   <Link
                     key={booking.id}
                     to={`/bookings/${booking.id}`}
                     aria-label={t('bookings.open', { id: booking.id })}
-                    className={`absolute inset-x-2 overflow-hidden rounded-lg border-t-[3px] px-3 py-1.5 text-sm transition hover:shadow-md ${blockLook[kind]}`}
-                    style={{ top: ((start - open * 60) / 60) * HOUR_PX + 3, height: Math.max(((end - start) / 60) * HOUR_PX - 6, 30) }}
+                    className={`absolute inset-x-2 overflow-hidden rounded-xl border-l-4 px-3 py-1.5 text-sm transition hover:shadow-md ${blockLook[kind]}`}
+                    style={{ top: ((start - open * 60) / 60) * HOUR_PX + 3, height }}
                   >
                     <span className="block truncate font-bold">
                       {formatTime(booking.starts_at, timezone)} · {booking.service.name}
                     </span>
-                    <span className="block truncate text-muted">{shortName(booking.customer.name)}</span>
+                    {/* A 30-minute block fits one line: the customer is in the link's detail page and its label. */}
+                    {height >= 48 && <span className="block truncate text-muted">{shortName(booking.customer.name)}</span>}
                   </Link>
                 )
               })}

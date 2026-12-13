@@ -48,12 +48,13 @@ Cancellation is a status change, never a delete: the history stays.
 - User-facing errors come from the API's stable `code` (`src/lib/errors.ts`), with the API message as fallback.
 - Copy is Spanish by default with English as an option (`src/i18n/`, typed: a missing English key fails the type
   check). Dates and money use the business's timezone and the chosen language (`src/lib/format.ts`).
-- Identity "Turnia Negocios" (ink sidebar, cobalt actions, coral accents, Manrope) lives as color tokens in
-  `src/index.css`, from the sketches in [design/](design/). Light and dark share the token names: the `.dark` class on
+- Identity "Turnia Negocios" is the customer app's (petrol green, sand, apricot, Plus Jakarta Sans, the calendar mark;
+  [ADR 0007](decisions/0007-panel-shares-the-app-identity.md)) and lives as color tokens in `src/index.css`, from the
+  sketches in [design/](design/). Light and dark share the token names: the `.dark` class on
   `<html>` gives them new values, so components use `bg-surface`, `text-ink` or `text-link` and never a raw color.
   `src/lib/theme.ts` keeps System, Light or Dark in `localStorage`, and a small script in `index.html` applies it
-  before React loads so a dark choice never flashes light. In dark, fills keep white text at 4.5:1 or more; text tokens
-  (`link`, `danger`) are lightened to read on the dark surfaces.
+  before React loads so a dark choice never flashes light. In dark, the mint primary carries dark text (9.1:1), as in the
+  app; text tokens (`link`, `danger`) are lightened to read on the dark surfaces.
 
 ## Not included (on purpose)
 

@@ -43,7 +43,9 @@ Capturas del panel con Chrome contra la API local. Bocetos y referencias en [doc
   (notificaciones de base de datos) y, si el cliente lo activó, sale como push por el servicio de Expo. Cada usuario
   elige qué tipos recibe y por qué canal; los textos salen en su idioma
   ([ADR 0006](docs/decisions/0006-notices-in-app-and-push.md)).
-- **Panel «Turnia Negocios»** diseñado con bocetos primero: agenda del día por profesional, reservas por confirmar,
+- **Panel «Turnia Negocios» con la misma identidad que la app de clientes:** verde petróleo, arena y damasco, Plus
+  Jakarta Sans, el mismo logo y la cabecera verde en «Hoy» ([ADR 0007](docs/decisions/0007-panel-shares-the-app-identity.md)).
+- **Diseñado con bocetos primero:** agenda del día por profesional, reservas por confirmar,
   filtros en la URL, alta y edición en páginas propias con los horarios ocupados tachados, auditoría solo para el
   titular, y estados de carga, vacío y error en cada pantalla.
 - **En español, con inglés opcional, y modo claro u oscuro:** el panel elige Sistema, Claro u Oscuro desde la barra
@@ -106,7 +108,9 @@ and uses this same API. Screenshots are above, in Spanish, English and dark mode
 - **Customer notices:** every confirmation, change, cancellation and reminder lands in the customer's inbox (database
   notifications) and, if they turned it on, goes out as a push through Expo's service. Each user picks the types and
   channels; texts come in their language ([ADR 0006](docs/decisions/0006-notices-in-app-and-push.md)).
-- **"Turnia Negocios" panel**, sketches first: the day's agenda per staff member, bookings to confirm, filters in the
+- **"Turnia Negocios" panel with the customer app's identity:** petrol green, sand and apricot, Plus Jakarta Sans,
+  the same mark and the green header on "Today" ([ADR 0007](docs/decisions/0007-panel-shares-the-app-identity.md)).
+- **Sketches first:** the day's agenda per staff member, bookings to confirm, filters in the
   URL, create and edit on their own pages with busy slots struck through, an owner-only audit log, and loading, empty
   and error states everywhere.
 - **Spanish by default with English, light or dark:** System, Light or Dark from the sidebar, remembered; colors are

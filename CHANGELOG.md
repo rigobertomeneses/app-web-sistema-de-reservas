@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The panel takes the customer app's identity: Turnia palette in light and dark, Plus Jakarta Sans instead of Manrope,
+  the app's mark and favicon, a light sidebar and the green gradient header on "Today". Sketches `panel-7` to
+  `panel-9`, ADR 0007, new screenshots.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added

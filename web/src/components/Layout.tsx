@@ -15,15 +15,15 @@ function NavItem({ to, icon: Icon, label, badge }: { to: string; icon: LucideIco
     <NavLink
       to={to}
       className={({ isActive }) =>
-        `flex h-12 items-center gap-3 rounded-xl px-4 text-[17px] font-semibold transition ${
-          isActive ? 'bg-cobalt text-white' : 'text-[#c9ced8] hover:bg-ink-soft hover:text-white'
+        `flex h-12 items-center gap-3 rounded-2xl px-4 text-[16px] transition ${
+          isActive ? 'bg-primary-soft font-bold text-link' : 'font-semibold text-muted hover:bg-canvas hover:text-ink'
         }`
       }
     >
       <Icon className="size-5" aria-hidden />
       <span className="flex-1">{label}</span>
       {badge ? (
-        <span className="flex size-6 items-center justify-center rounded-full bg-coral text-xs font-bold text-white">
+        <span className="flex size-6 items-center justify-center rounded-full bg-accent text-xs font-extrabold text-on-accent">
           {badge}
         </span>
       ) : null}
@@ -48,13 +48,13 @@ export function Layout() {
 
   return (
     <div className="flex min-h-screen">
-      <aside className="sticky top-0 flex h-screen w-[280px] shrink-0 flex-col bg-night px-5 py-7">
+      <aside className="sticky top-0 flex h-screen w-[280px] shrink-0 flex-col border-r border-card-line bg-side px-5 py-7">
         <div className="px-2">
           <Brand />
         </div>
-        <div className="mt-7 rounded-xl bg-ink-soft px-4 py-3">
+        <div className="mt-7 rounded-2xl border border-card-line bg-canvas px-4 py-3">
           <p className="text-sm text-faint">{t('nav.business')}</p>
-          <p className="font-bold text-white">{business?.name}</p>
+          <p className="font-bold">{business?.name}</p>
         </div>
         <nav aria-label={t('nav.main')} className="mt-6 flex flex-col gap-1.5">
           <NavItem to="/today" icon={House} label={t('nav.today')} />
@@ -68,25 +68,25 @@ export function Layout() {
             </>
           )}
         </nav>
-        <div className="mt-auto border-t border-ink-line pt-5">
+        <div className="mt-auto border-t border-card-line pt-5">
           <div className="flex items-center gap-3">
             <Avatar name={user.name} />
             <div className="min-w-0 flex-1">
-              <p className="truncate font-bold text-white">{user.name}</p>
+              <p className="truncate font-bold">{user.name}</p>
               <p className="text-sm text-faint">{t(`role.${user.role}` as MessageKey)}</p>
             </div>
             <button
               onClick={signOut}
               aria-label={t('nav.signOut')}
               title={t('nav.signOut')}
-              className="flex size-10 items-center justify-center rounded-xl text-faint hover:bg-ink-soft hover:text-white"
+              className="flex size-10 items-center justify-center rounded-xl text-muted hover:bg-canvas hover:text-ink"
             >
               <LogOut className="size-5" aria-hidden />
             </button>
           </div>
           <div className="mt-4 flex flex-col gap-3">
             <ThemeToggle />
-            <LanguageToggle dark />
+            <LanguageToggle />
           </div>
         </div>
       </aside>

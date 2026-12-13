@@ -13,35 +13,52 @@ import { ApiError } from '../api/client'
 import { useT } from '../i18n'
 import { errorMessage } from '../lib/errors'
 import { initials } from '../lib/format'
+import { HeroRings } from './HeroRings'
 
-/** Top bar of every page: eyebrow, title and the page's actions. */
-export function PageHeader({ eyebrow, title, actions }: { eyebrow?: ReactNode; title: ReactNode; actions?: ReactNode }) {
+/**
+ * Top bar of every page: eyebrow, title and the page's actions. `hero` is the app's green header ("Today" only): the
+ * page body then overlaps it with `PageBody overlap`, like the next-visit card on the app's home.
+ */
+export function PageHeader({ eyebrow, title, actions, hero = false }: { eyebrow?: ReactNode; title: ReactNode; actions?: ReactNode; hero?: boolean }) {
+  if (hero) {
+    return (
+      <header className="relative flex flex-wrap items-start justify-between gap-4 overflow-hidden rounded-b-[28px] bg-linear-135 from-hero-from via-hero-via to-hero-to px-8 pt-7 pb-20 text-white">
+        <HeroRings />
+        <div className="relative min-w-0">
+          {eyebrow && <p className="text-[15px] text-white/85">{eyebrow}</p>}
+          <h1 className="mt-1 truncate text-[30px] font-extrabold tracking-tight">{title}</h1>
+        </div>
+        {actions && <div className="relative flex flex-wrap items-center gap-3">{actions}</div>}
+      </header>
+    )
+  }
   return (
-    <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-4 border-b border-line bg-surface px-8 py-4">
+    <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-4 border-b border-card-line bg-surface px-8 py-4">
       <div className="min-w-0">
         {eyebrow && <p className="text-sm text-muted">{eyebrow}</p>}
-        <h1 className="truncate text-2xl font-bold tracking-tight">{title}</h1>
+        <h1 className="truncate text-2xl font-extrabold tracking-tight">{title}</h1>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
     </header>
   )
 }
 
-export function PageBody({ children }: { children: ReactNode }) {
-  return <div className="px-8 py-7">{children}</div>
+export function PageBody({ children, overlap = false }: { children: ReactNode; overlap?: boolean }) {
+  return <div className={`relative px-8 ${overlap ? '-mt-14 pb-7' : 'py-7'}`}>{children}</div>
 }
 
-type Variant = 'primary' | 'secondary' | 'danger' | 'ghost'
+type Variant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'onHero'
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-cobalt text-white hover:bg-cobalt-dark',
+  primary: 'bg-primary text-on-primary hover:bg-primary-dark',
   secondary: 'border border-line bg-surface text-ink hover:bg-canvas',
   danger: 'bg-danger-fill text-white hover:brightness-95',
   ghost: 'text-muted hover:bg-canvas hover:text-ink',
+  onHero: 'bg-hero-button text-hero-via hover:bg-hero-button/90',
 }
 
 const buttonBase =
-  'inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-11 items-center justify-center gap-2 rounded-[14px] px-4 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-50'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; icon?: LucideIcon; loading?: boolean }
 
@@ -100,7 +117,7 @@ export function Field({
 }
 
 const control =
-  'h-12 w-full rounded-xl border border-line bg-surface px-4 text-[15px] placeholder:text-faint focus:border-cobalt focus:outline-none focus:ring-2 focus:ring-cobalt/20 aria-[invalid=true]:border-danger disabled:bg-canvas disabled:text-muted'
+  'h-12 w-full rounded-[14px] border border-line bg-surface px-4 text-[15px] placeholder:text-faint focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 aria-[invalid=true]:border-danger disabled:bg-canvas disabled:text-muted'
 
 export function Input({ className = '', ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={`${control} ${className}`} {...props} />
@@ -120,10 +137,10 @@ export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-2xl border border-line bg-surface ${className}`}>{children}</section>
+  return <section className={`rounded-[18px] border border-card-line bg-surface shadow-[0_6px_18px_rgba(15,92,77,0.06)] dark:shadow-none ${className}`}>{children}</section>
 }
 
-const avatarTones = ['bg-cobalt text-white', 'bg-coral text-white', 'bg-cobalt-soft text-link', 'bg-[#4b5563] text-white']
+const avatarTones = ['bg-primary text-on-primary', 'bg-accent text-on-accent', 'bg-primary-soft text-link', 'bg-accent-soft text-accent-text']
 
 /** Initials in a circle; the tone is stable per name so the same person keeps the same color. */
 export function Avatar({ name, size = 'md' }: { name: string; size?: 'sm' | 'md' }) {
@@ -159,7 +176,7 @@ export function Pills<T extends string>({
             aria-selected={active}
             onClick={() => onChange(option)}
             className={`inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-bold transition ${
-              active ? 'border-ink bg-ink text-canvas' : 'border-line bg-surface text-ink hover:border-faint'
+              active ? 'border-primary bg-primary text-on-primary' : 'border-line bg-surface text-ink hover:border-faint'
             }`}
           >
             {Icon && <Icon className="size-4" aria-hidden />}
@@ -235,7 +252,7 @@ export function Dialog({ open, title, children, onClose }: { open: boolean; titl
       ref={ref}
       onClose={onClose}
       aria-labelledby="dialog-title"
-      className="m-auto w-full max-w-md rounded-2xl p-0 bg-surface text-ink backdrop:bg-night/60"
+      className="m-auto w-full max-w-md rounded-2xl p-0 bg-surface text-ink backdrop:bg-scrim/50"
     >
       {open && (
         <div className="p-6">

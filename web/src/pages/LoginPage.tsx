@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { useSession } from '../auth/useSession'
 import { Brand } from '../components/Brand'
+import { HeroRings } from '../components/HeroRings'
 import { LanguageToggle } from '../components/LanguageToggle'
 import { Alert, Button, Field, Input } from '../components/ui'
 import { useT } from '../i18n'
@@ -42,16 +43,19 @@ export function LoginPage() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[43%_1fr]">
-      <section className="hidden flex-col bg-night px-16 py-16 lg:flex">
-        <Brand />
-        <div className="my-auto max-w-xl">
+      <section className="relative hidden flex-col overflow-hidden rounded-r-[32px] bg-linear-135 from-hero-from via-hero-via to-hero-to px-16 py-16 lg:flex">
+        <HeroRings />
+        <div className="relative">
+          <Brand onHero />
+        </div>
+        <div className="relative my-auto max-w-xl">
           <h1 className="text-[52px] leading-[1.1] font-extrabold tracking-tight text-white">{t('login.headline')}</h1>
-          <p className="mt-6 text-lg leading-relaxed text-[#b7bdc9]">{t('login.pitch')}</p>
+          <p className="mt-6 text-lg leading-relaxed text-white/80">{t('login.pitch')}</p>
           <ul className="mt-10 grid grid-cols-3 gap-4">
             {stats.map(([value, label]) => (
-              <li key={label} className="rounded-2xl bg-ink-soft px-5 py-5">
-                <p className="text-[28px] font-extrabold text-coral">{value}</p>
-                <p className="mt-1 text-[15px] leading-snug text-[#b7bdc9]">{label}</p>
+              <li key={label} className="rounded-[18px] border border-white/15 bg-white/10 px-5 py-5">
+                <p className="text-[28px] font-extrabold text-accent">{value}</p>
+                <p className="mt-1 text-[15px] leading-snug text-white/80">{label}</p>
               </li>
             ))}
           </ul>

@@ -62,7 +62,7 @@ export function CustomerPicker({
         }}
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
-        className="h-12 w-full rounded-xl border border-line bg-surface pr-4 pl-11 text-[15px] placeholder:text-faint focus:border-cobalt focus:ring-2 focus:ring-cobalt/20 focus:outline-none aria-[invalid=true]:border-danger"
+        className="h-12 w-full rounded-xl border border-line bg-surface pr-4 pl-11 text-[15px] placeholder:text-faint focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none aria-[invalid=true]:border-danger"
       />
       {open && (
         <ul

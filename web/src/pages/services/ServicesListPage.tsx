@@ -31,7 +31,7 @@ export function ServicesListPage() {
             {services.data.data.map((service) => (
               <li key={service.id} className="flex flex-col rounded-2xl border border-line bg-surface p-6">
                 <div className="flex items-start gap-4">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-cobalt-soft text-link">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-link">
                     <Tag className="size-5" aria-hidden />
                   </span>
                   <div className="min-w-0 flex-1">

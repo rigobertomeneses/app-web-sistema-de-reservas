@@ -149,10 +149,10 @@ function BookingForm({ booking }: { booking?: Booking }) {
                       const look = selected
                         ? conflict
                           ? 'border-danger bg-danger-soft text-danger'
-                          : 'border-cobalt bg-cobalt text-white'
+                          : 'border-primary bg-primary text-on-primary'
                         : taken || past
                           ? 'border-transparent bg-canvas text-faint line-through'
-                          : 'border-line bg-surface hover:border-cobalt'
+                          : 'border-line bg-surface hover:border-primary'
                       return (
                         <button
                           key={time}
