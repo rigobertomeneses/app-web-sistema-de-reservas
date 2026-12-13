@@ -50,7 +50,8 @@ return [
     |
     */
 
-    'expiration' => null,
+    // Bearer tokens of the panel and the app expire; clients send the user back to sign-in on the 401.
+    'expiration' => (int) env('SANCTUM_EXPIRATION', 60 * 24 * 7),
 
     /*
     |--------------------------------------------------------------------------

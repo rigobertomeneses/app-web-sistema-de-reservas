@@ -1,0 +1,55 @@
+/* Sketch styles for the panel with the app's identity "Turnia": petrol green, sand and apricot, Plus Jakarta Sans.
+   Same palette keys as mobile/src/theme.ts; .dark uses the app's dark palette. */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+:root{--primary:#0F5C4D;--primarySoft:#E3EFEA;--onPrimary:#fff;--accent:#F2A65A;--accentSoft:#FCEBD9;--accentText:#8A4B0F;--ink:#1C2421;--muted:#6B7570;--faint:#A3AAA6;--border:#E4DFD6;--cardBorder:#EFEAE2;--surface:#fff;--bg:#F6F3EE;--sunken:#EDE8E0;--danger:#B42318;--dangerSoft:#FDECEA;--side:#fff;--hero:linear-gradient(135deg,#13705E,#0F5C4D 55%,#0B4A3E);--ring:rgba(242,166,90,.45)}
+.dark{--primary:#5CC9A7;--primarySoft:#16352D;--onPrimary:#0E1513;--accentSoft:#3A2A1A;--accentText:#F4B67A;--ink:#ECF1EF;--muted:#A3B0AB;--faint:#6F7C77;--border:#2A3632;--cardBorder:#26322E;--surface:#17201D;--bg:#0E1513;--sunken:#1E2925;--danger:#F4A59B;--dangerSoft:#3A1F1C;--side:#141C19;--hero:linear-gradient(135deg,#14473C,#103F35 55%,#0C2F28);--ring:rgba(242,166,90,.3)}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg);width:1440px;height:900px;overflow:hidden}
+.app{display:flex;height:900px}
+.side{width:256px;background:var(--side);border-right:1px solid var(--cardBorder);padding:24px 16px;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;padding:0 8px 20px}
+.brand small{font-weight:600;color:var(--muted);font-size:15px}
+.mark{width:40px;height:40px;flex:none;filter:drop-shadow(0 3px 6px rgba(15,92,77,.18))}
+.biz{background:var(--bg);border:1px solid var(--cardBorder);border-radius:14px;padding:10px 12px;margin-bottom:14px;font-size:12px;color:var(--muted)}
+.biz b{color:var(--ink);display:block;font-size:14px}
+.nav{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px;font-size:14px;font-weight:600;color:var(--muted)}
+.nav.on{background:var(--primarySoft);color:var(--primary);font-weight:700}
+.nav .n{margin-left:auto;background:var(--accent);color:#1C2421;border-radius:999px;font-size:11px;font-weight:800;padding:1px 7px}
+.sect{font-size:11px;letter-spacing:1.2px;color:var(--faint);padding:16px 12px 4px;font-weight:800}
+.seg{display:flex;background:var(--sunken);border-radius:12px;padding:3px;gap:3px}
+.seg span{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 0;border-radius:9px;font-size:12px;font-weight:700;color:var(--muted)}
+.seg .on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:14px 8px 12px;border-top:1px solid var(--cardBorder);font-size:13px;color:var(--muted)}
+.me b{color:var(--ink)}
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.hero{position:relative;overflow:hidden;background:var(--hero);color:#fff;padding:26px 32px 74px;border-radius:0 0 28px 28px;display:flex;align-items:flex-start;gap:16px}
+.hero:before{content:'';position:absolute;width:420px;height:420px;border-radius:50%;border:1.5px solid var(--ring);right:-120px;top:-260px}
+.hero:after{content:'';position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.06);left:-90px;bottom:-170px}
+.eyebrow{font-size:14px;opacity:.82}
+.hero h1{margin:4px 0 0;font-size:30px;font-weight:800;letter-spacing:-.3px}
+.search{margin-left:auto;width:300px;height:44px;border-radius:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);display:flex;align-items:center;gap:8px;padding:0 14px;font-size:14px;color:rgba(255,255,255,.85);position:relative;z-index:1}
+.btn{height:44px;border-radius:14px;background:var(--primary);color:var(--onPrimary);font-weight:700;font-size:14px;border:0;padding:0 18px;display:inline-flex;align-items:center;gap:8px;font-family:inherit}
+.btn.light{background:#fff;color:#0F5C4D;position:relative;z-index:1}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--border)}
+.content{padding:0 32px 24px;margin-top:-50px;position:relative;display:flex;flex-direction:column;gap:20px;flex:1;min-height:0}
+.card{background:var(--surface);border:1px solid var(--cardBorder);border-radius:18px;box-shadow:0 6px 18px rgba(15,92,77,.06)}
+.kpi{padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.kpi .l{font-size:13px;color:var(--muted);font-weight:600}
+.kpi .v{font-size:28px;font-weight:800}
+.kpi .d{font-size:12px;font-weight:700}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.b-ok{background:var(--primarySoft);color:var(--primary)}.b-warn{background:var(--accentSoft);color:var(--accentText)}.b-off{background:var(--sunken);color:var(--muted)}
+.chip{height:36px;border-radius:999px;border:1px solid var(--border);background:var(--surface);padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.chip.on{background:var(--primary);color:var(--onPrimary);border-color:var(--primary)}
+.lbl{font-size:13px;font-weight:700;margin:0 0 6px}
+.inp{height:52px;border-radius:14px;border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;padding:0 14px;gap:10px;font-size:15px}
+.muted{color:var(--muted)}
+.blk{position:absolute;left:6px;right:6px;border-radius:12px;padding:6px 10px;font-size:12px;overflow:hidden}
+.blk.c{background:var(--primarySoft);border-left:4px solid var(--primary)}
+.blk.p{background:var(--accentSoft);border-left:4px solid var(--accent)}
+.blk.x{background:var(--sunken);border-left:4px solid var(--faint)}
+.blk[style*="height:25px"] .muted{display:none}
+.blk.x b{text-decoration:line-through;color:var(--faint)}
+.hr{position:absolute;left:0;right:0;border-top:1px solid var(--cardBorder)}
+.hl{position:absolute;left:-52px;font-size:12px;color:var(--faint)}

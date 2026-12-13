@@ -51,6 +51,19 @@ class NotificationsTest extends TestCase
             ->assertJsonPath('data.0.read_at', null);
     }
 
+    public function test_with_a_real_queue_the_inbox_is_written_at_once_and_the_push_waits_for_a_worker(): void
+    {
+        config(['queue.default' => 'database']);
+        $b = $this->business();
+        $b['customer']->pushTokens()->create(['token' => self::TOKEN, 'platform' => 'android']);
+        $booking = $this->bookingFor($b);
+
+        $this->api('POST', "bookings/{$booking->id}/confirm", $b['staff'])->assertOk();
+
+        $this->assertSame(1, $b['customer']->notifications()->count());
+        $this->assertDatabaseCount('jobs', 1);
+    }
+
     public function test_the_inbox_text_follows_the_request_language(): void
     {
         $b = $this->business();

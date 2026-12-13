@@ -1,6 +1,6 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "rigobertomeneses/saas-multitenant-starter-api",
+    "name": "rigobertomeneses/sistema-de-reservas-api",
     "type": "project",
     "description": "Multi-tenant bookings API: Laravel 12, Sanctum, tenant isolation, roles and audit log.",
     "keywords": [

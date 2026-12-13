@@ -6,19 +6,27 @@ use App\Enums\BookingNoticeKind;
 use App\Models\Booking;
 use App\Models\User;
 use App\Notifications\Channels\ExpoPushChannel;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
 /**
  * Tells a customer that something happened to their booking. The channels come from the customer's preferences:
  * the in-app inbox (database) and the phone (Expo push). A change the customer made themselves only goes to the inbox.
+ *
+ * The inbox is written in the same request (sync connection), so the badge is right on the next refresh; the push
+ * goes through the queue after the transaction commits, so a slow push service never delays the answer.
  */
-class BookingNotice extends Notification
+class BookingNotice extends Notification implements ShouldQueue
 {
+    use Queueable;
+
     /** @var array<string, mixed> */
     private readonly array $payload;
 
     public function __construct(Booking $booking, public readonly BookingNoticeKind $kind, private readonly bool $byCustomer = false)
     {
+        $this->afterCommit();
         $booking->loadMissing(['service', 'staffMember', 'tenant']);
 
         // A snapshot: the inbox keeps telling what happened even if the service is renamed later.
@@ -48,6 +56,12 @@ class BookingNotice extends Notification
         }
 
         return $channels;
+    }
+
+    /** @return array<string, string> */
+    public function viaConnections(): array
+    {
+        return ['database' => 'sync'];
     }
 
     /** @return array<string, mixed> */

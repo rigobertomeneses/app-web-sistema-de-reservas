@@ -3,7 +3,7 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Turnia Negocios: the customer app's identity (saas-multitenant-mobile/src/theme.ts): petrol green, sand and apricot,
+/* Turnia Negocios: the customer app's identity (mobile/src/theme.ts): petrol green, sand and apricot,
    Plus Jakarta Sans. Same token names in light and dark; see docs/design/panel-7..9-turnia-*.png. */
 @theme {
   --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;

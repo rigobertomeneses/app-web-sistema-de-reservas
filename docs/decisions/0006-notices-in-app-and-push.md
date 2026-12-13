@@ -27,8 +27,9 @@ customer app is built with Expo.
 
 - Turning a type off stops it at the source: the server does not create or send what the customer said no to.
 - Renaming a service does not rewrite old notices; they tell what was true when they happened.
-- Notices are sent in the request, after the booking change is saved. At larger volume they would move to a queue
-  (`ShouldQueue`) without changing the notification itself.
+- The inbox row is written in the same request (sync connection), so the badge is right at once. The push goes
+  through the queue after the transaction commits: a slow or failing push service never delays or breaks the answer.
+  Production needs a queue worker (`php artisan queue:work`).
 
 ## Alternatives considered
 

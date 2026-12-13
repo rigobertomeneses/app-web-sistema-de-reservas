@@ -1,10 +1,9 @@
 ---
 paths:
-  - "web/src/**/*.{ts,tsx}"
-  - "src/**/*.{ts,tsx}"
+  - "web/**/*.{ts,tsx,css,html}"
 ---
 
-# Panel rules (loaded only when touching panel files)
+# Panel rules (loaded only when touching `web/`)
 
 - Requests go through the shared HTTP client; server state through the query cache.
 - Create and edit screens live on their own routes, not in modals.

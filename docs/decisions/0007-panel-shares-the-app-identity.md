@@ -13,7 +13,7 @@ with an apricot check. Both are the same product seen by two audiences, and two 
 
 The panel takes the app's identity ("Turnia Negocios"; sketches `panel-7` to `panel-9`):
 
-- Color tokens in `web/src/index.css` carry the app's light and dark palettes (`saas-multitenant-mobile/src/theme.ts`)
+- Color tokens in `web/src/index.css` carry the app's light and dark palettes (`mobile/src/theme.ts`)
   under semantic names: `primary`, `primary-soft`, `on-primary`, `accent`, `accent-soft`, `accent-text`, `canvas`,
   `surface`, `sunken`, `side`, `hero-*`.
 - Plus Jakarta Sans, the same mark (`BrandMark`, `public/favicon.svg`), rounded cards with a soft green shadow.

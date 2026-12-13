@@ -3,13 +3,14 @@
 ## Pieces
 
 ```
-web/ (React 19 + Vite)  ──HTTP, Bearer token + X-Tenant──▶  api/ (Laravel 12)  ──▶  SQLite (local) / MySQL
-                                                              ▲
-customer app (separate repository, Expo) ─────────────────────┘
+web/ (React 19 + Vite, the business)   ──HTTP, Bearer token + X-Tenant──▶  api/ (Laravel 12)  ──▶  SQLite / MySQL
+                                                                            ▲          │
+mobile/ (Expo, the customers)  ─────────────────────────────────────────────┘          └──▶  Expo push service
 ```
 
 One API serves every business (tenant). The panel and the customer app are clients of the same `/api/v1` contract
-([reference](api.md)).
+([reference](api.md)). This page covers the API and the panel; the app's structure is in
+[app/architecture.md](app/architecture.md).
 
 ## How a request is isolated
 
@@ -58,5 +59,5 @@ Cancellation is a status change, never a delete: the history stays.
 
 ## Not included (on purpose)
 
-Payments, multi-currency and a public booking page. The starter shows the core a SaaS needs to
+Payments, multi-currency and a public booking page. The project shows the core a SaaS needs to
 get right first: isolation, roles, consistent data and a clear contract.

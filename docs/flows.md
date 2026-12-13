@@ -1,9 +1,8 @@
 # Flows
 
 How a request crosses the API (`api/`) and the panel (`web/`) in the flows that matter. Endpoints and error codes are
-in [api.md](api.md); tables and indexes in [database.md](database.md). The customer app follows the same contract and
-documents its own flows in
-[saas-multitenant-mobile/docs/flows.md](https://github.com/rigobertomeneses/saas-multitenant-mobile/blob/main/docs/flows.md).
+in [api.md](api.md); tables and indexes in [database.md](database.md). The customer app (`mobile/`) follows the same contract;
+its own flows are in [app/flows.md](app/flows.md).
 
 ## 1. Every request: tenant, user, locale
 
@@ -103,6 +102,7 @@ sequenceDiagram
         N->>DB: notifications (JSON snapshot)
     end
     opt push on, change not made by the customer, EXPO_PUSH_ENABLED
+        N->>N: queued after commit, run by the queue worker
         N->>X: one message per device, in its language
         X-->>N: tickets; DeviceNotRegistered → push_tokens row deleted
     end

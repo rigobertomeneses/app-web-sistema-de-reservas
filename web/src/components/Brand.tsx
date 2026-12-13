@@ -1,6 +1,6 @@
 import { useT } from '../i18n'
 
-/** The Turnia mark: the app's calendar with an apricot check on a white tile (saas-multitenant-mobile/assets/logo.png). */
+/** The Turnia mark: the app's calendar with an apricot check on a white tile (mobile/assets/logo.png). */
 export function BrandMark({ className = 'size-10' }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={`shrink-0 drop-shadow-sm ${className}`} aria-hidden>

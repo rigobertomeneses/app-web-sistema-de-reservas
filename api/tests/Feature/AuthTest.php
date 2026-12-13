@@ -22,6 +22,32 @@ class AuthTest extends TestCase
         $this->api('GET', 'auth/me', $b['customer'])->assertOk()->assertJsonPath('tenant.slug', $b['tenant']->slug);
     }
 
+    public function test_a_token_expires_after_the_configured_lifetime(): void
+    {
+        $b = $this->business();
+        $token = $this->withHeader('X-Tenant', $b['tenant']->slug)
+            ->postJson('/api/v1/auth/login', ['email' => $b['owner']->email, 'password' => 'password'])
+            ->assertOk()->json('token');
+
+        $this->travel(config('sanctum.expiration') + 1)->minutes();
+        $this->app['auth']->forgetGuards();
+
+        $this->withHeaders(['X-Tenant' => $b['tenant']->slug, 'Authorization' => "Bearer {$token}"])
+            ->getJson('/api/v1/auth/me')
+            ->assertUnauthorized()->assertJsonPath('code', 'unauthenticated');
+    }
+
+    public function test_the_panel_origin_passes_cors_and_others_do_not(): void
+    {
+        $preflight = fn (string $origin) => $this->call('OPTIONS', '/api/v1/auth/login', server: [
+            'HTTP_ORIGIN' => $origin,
+            'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'POST',
+        ]);
+
+        $this->assertSame('http://localhost:5173', $preflight('http://localhost:5173')->headers->get('Access-Control-Allow-Origin'));
+        $this->assertNull($preflight('https://evil.example.com')->headers->get('Access-Control-Allow-Origin'));
+    }
+
     public function test_wrong_password_is_a_validation_error(): void
     {
         $b = $this->business();

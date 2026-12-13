@@ -4,6 +4,10 @@ Base URL: `http://127.0.0.1:8000/api/v1`. Every request sends `X-Tenant: <slug>`
 authenticated requests also send `Authorization: Bearer <token>`. `Accept-Language: es` or `en` picks the language
 of `message` and of validation errors (default `en`; the answer carries `Content-Language`). `code` never changes.
 
+Tokens expire after `SANCTUM_EXPIRATION` minutes (7 days by default); an expired token gets 401 `unauthenticated` and
+both clients send the user back to sign-in. `auth/login` and `auth/register` allow 5 attempts per minute. Browsers
+may call the API only from `CORS_ALLOWED_ORIGINS` (the panel); the app is native and needs no CORS.
+
 ## Errors
 
 Every error has the same shape. `code` is stable and meant for clients; `message` is for humans.

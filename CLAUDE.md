@@ -1,47 +1,59 @@
 # CLAUDE.md
 
-Multi-tenant bookings SaaS: a Laravel 12 API (`api/`) and a React 19 admin panel (`web/`). Fictional businesses book
-services with their staff; every query is isolated per tenant. A separate repository holds the customer app.
+Bookings system for small businesses ("Turnia"), multi-tenant. Three parts in one repository, one API contract:
 
-## Stack and commands
-
-| Task | `api/` | `web/` |
+| Folder | What | Stack |
 |---|---|---|
-| Install | `composer install`, `cp .env.example .env`, `php artisan key:generate`, `touch database/database.sqlite`, `php artisan migrate --seed` | `npm install` |
-| Run | `php artisan serve` (port 8000) | `npm run dev` (port 5173) |
-| Lint (touched files) | `vendor/bin/pint --test <files>` | `npx oxlint <files>` |
-| Static analysis / types | `composer analyse` | `npx tsc -b` |
-| Everything (once, before a push) | `composer check` | `npm run check` |
+| `api/` | REST API `/api/v1` for every business (tenant) | Laravel 12, PHP 8.3, Sanctum, SQLite locally / MySQL |
+| `web/` | "Turnia Negocios", the panel for owners and staff | React 19, Vite, TypeScript, TanStack Query, Tailwind 4 |
+| `mobile/` | "Turnia", the app for customers | Expo SDK 58, Expo Router, TypeScript, Redux Toolkit, TanStack Query |
 
-`composer analyse` runs PHPStan with `-d opcache.enable_cli=0`: with the CLI opcache on, this machine served a stale
-`phpstan.phar` from another project (version 2.3.0 instead of the installed 2.4.0) and the Larastan config failed.
+All data is fictional (`example.com`, invented businesses).
+
+## Commands
+
+| Task | `api/` | `web/` | `mobile/` |
+|---|---|---|---|
+| Install | `composer install`, `cp .env.example .env`, `php artisan key:generate`, `php artisan migrate --seed` (SQLite file first, see [development](docs/development.md)) | `npm install` | `npm install` |
+| Run | `php artisan serve` (port 8000) | `npm run dev` (port 5173) | `npx expo start --android` |
+| Lint (touched files) | `vendor/bin/pint --test <files>` | `npx oxlint <files>` | `npx eslint <files>` |
+| Types / static analysis | `composer analyse` | `npx tsc -b` | `npx tsc --noEmit` |
+| Everything (before a push) | `composer check` | `npm run check` | `npm run check` |
+
+There is no hosted CI: the three checks run locally and must be green before a push
+([ADR 0004](docs/decisions/0004-local-checks-instead-of-hosted-ci.md)).
 
 ## Architecture rules
 
-- Tenant from the `X-Tenant` header, isolation by the `BelongsToTenant` global scope
-  ([ADR 0001](docs/decisions/0001-tenant-from-header-and-global-scope.md)). Never `DB::table()` on tenant tables.
+- The tenant comes from the `X-Tenant` header and every tenant-owned model is isolated by the `BelongsToTenant` global
+  scope ([ADR 0001](docs/decisions/0001-tenant-from-header-and-global-scope.md)). Never `DB::table()` on tenant tables.
 - `ResolveTenant` and `EnsureUserBelongsToTenant` run before route model binding
-  ([ADR 0002](docs/decisions/0002-route-binding-after-tenant.md)). Do not remove those lines from `bootstrap/app.php`:
-  `TenantIsolationTest` fails if you do.
-- Business rules live in `app/Actions` and run in a transaction; controllers validate (Form Requests), authorize
-  (policies) and shape output (Resources).
-- `role`, `tenant_id`, `status`, `price_cents` are never mass-assignable.
-- One error shape: `{ message, code, errors? }` ([API reference](docs/api.md)). New error = new stable `code`.
-- Panel: every request goes through `web/src/api/client.ts`; server state through TanStack Query; create and edit
-  screens on their own routes; loading, empty and error states on every screen.
+  ([ADR 0002](docs/decisions/0002-route-binding-after-tenant.md)); `TenantIsolationTest` guards it.
+- Business rules live in `api/app/Actions` and run in a transaction; controllers validate (Form Requests), authorize
+  (policies) and shape output (Resources). `role`, `tenant_id`, `status` and `price_cents` are never mass-assignable.
+- One error shape for every client: `{ message, code, errors? }`. A new error gets a new stable `code`, documented in
+  [docs/api.md](docs/api.md); clients translate the `code`, never the message.
+- Roles: owner and staff use the panel; customers use the app. Each client rejects the other's roles at sign-in.
+- Both clients are Spanish first with English as an option, light and dark, and share the Turnia identity
+  ([ADR 0007](docs/decisions/0007-panel-shares-the-app-identity.md)). Colors are tokens or palette keys, never raw values.
+- Rules for each folder load when touching it: [`.claude/rules/`](.claude/rules/) (`backend.md`, `frontend.md`,
+  `mobile.md`).
 
 ## Docs to keep in step
 
-- `docs/api.md` (contract), `docs/database.md` (schema, indexes, tenant and booking rules), `docs/flows.md` (request
-  pipeline, sign-in, booking, confirm and cancel, audit), `docs/architecture.md`, `docs/decisions/`.
-- A new migration updates `docs/database.md`; a new endpoint or error code updates `docs/api.md` and, if it changes a
-  flow, `docs/flows.md`.
+| Change | Update |
+|---|---|
+| Endpoint or error code | `docs/api.md`, and `docs/flows.md` or `docs/app/flows.md` if a flow changes |
+| Migration | `docs/database.md` |
+| Structure of the API or panel / of the app | `docs/architecture.md` / `docs/app/architecture.md` |
+| A decision with alternatives | A new ADR in `docs/decisions/` |
+| A screen's look | Its sketch in `docs/design/` first, then the screenshots in `docs/screenshots/` |
 
 ## Working rules
 
-- Plan first for anything that crosses API and panel (`/plan-senior`); follow the closest existing module.
-- During a plan, lint and type-check touched files only; `composer check` and `npm run check` run once at the end.
-- Fictional data only (`example.com`). No `.env`, keys or real customer data in the repository.
+- Plan first for anything that crosses folders (`/plan-senior`); follow the closest existing module.
+- While working, lint and type-check touched files; the full checks run once before a push.
+- No `.env`, keys or real personal data in the repository.
 - Conventional commit messages, short and focused; no AI attribution trailers.
-- Reviewers in `.claude/agents/` are read-only. The guard hook in `.claude/hooks/guard.py` blocks force-pushes,
+- Reviewers in `.claude/agents/` are read-only. The guard hook (`.claude/hooks/guard.py`) blocks force-pushes,
   staging secrets and reading `.env`.
