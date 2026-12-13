@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-13
-- Supersedes: [0003](0010-api-decides-availability.md)
+- Supersedes: [0010](0010-api-decides-availability.md)
 
 ## Context
 

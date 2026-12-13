@@ -25,7 +25,8 @@ One API serves every business (tenant). The panel and the customer app are clien
 
 **What it guarantees:** Eloquent queries on tenant models only see the current tenant; tokens only work for their own
 tenant. **What it does not:** raw `DB::table()` queries skip the scope, and code running without a resolved tenant
-(console commands, seeders) sees every tenant. Both are deliberate and kept out of request code.
+(console commands, seeders, queued jobs) sees every tenant. Both are deliberate and kept out of request code; the
+only queued job, the push of a notice, reads nothing but the notified user's own push tokens.
 
 ## Business rules
 

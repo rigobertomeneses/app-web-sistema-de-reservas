@@ -1,6 +1,6 @@
 # 0008. Session token in expo-secure-store
 
-- Status: accepted (updated by [0006](0013-redux-and-async-storage.md))
+- Status: accepted (updated by [0013](0013-redux-and-async-storage.md))
 - Date: 2026-12-13
 
 ## Context
@@ -14,7 +14,7 @@ The token is stored with `expo-secure-store` (`src/auth/tokenStorage.ts`), which
 Keychain. It is read once at startup and kept in memory, so the request interceptor reads it synchronously. A 401 or a
 `tenant_mismatch` answer clears it; signing out also revokes it on the API and clears the query cache.
 
-Since [0006](0013-redux-and-async-storage.md) only the token goes to the keychain. The rest of the session (tenant,
+Since [0013](0013-redux-and-async-storage.md) only the token goes to the keychain. The rest of the session (tenant,
 user, business) and the preferences are not secret and live in Redux, persisted to AsyncStorage.
 
 ## Consequences

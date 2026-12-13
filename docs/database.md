@@ -106,10 +106,11 @@ erDiagram
 | `audit_logs` | Append-only trail: who did what to which record | `(tenant_id, created_at)` for the timeline; `auditable` morph index | Tenant cascade; `user_id` set null |
 | `notifications` | The in-app inbox (Laravel's table): a JSON snapshot of the booking per notice | `(notifiable_type, notifiable_id)` morph index | Kept; users are not deleted in this app |
 | `push_tokens` | One Expo push token per device, with its platform and language | `token` unique: a phone that changes account moves to the new user | Cascades with the user |
-| `personal_access_tokens` | Sanctum bearer tokens, one per device | `token` unique (SHA-256 hash) | Deleted on logout |
+| `personal_access_tokens` | Sanctum bearer tokens, one per device | `token` unique (SHA-256 hash) | Deleted on logout; rejected once `created_at` is older than `SANCTUM_EXPIRATION` minutes (7 days) and pruned daily by the scheduler |
 
 `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches` and `failed_jobs` are Laravel's own tables; the API is
-stateless and only the rate limiter uses the cache.
+stateless and only the rate limiter uses the cache. `jobs` holds the queued push notices until a worker
+(`php artisan queue:work`) sends them; a push that keeps failing ends in `failed_jobs`.
 
 ## Rules the code adds
 
